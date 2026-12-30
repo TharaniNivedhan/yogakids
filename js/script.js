@@ -26,3 +26,81 @@ function initSite(){
 function openAdmission(){const modal=document.querySelector('#admissionModal');if(!modal)return;modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('no-scroll');setTimeout(()=>modal.querySelector('input')?.focus(),150)}
 function closeAdmission(){const modal=document.querySelector('#admissionModal');if(!modal)return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('no-scroll')}
 document.addEventListener('DOMContentLoaded',loadPartials);
+document.addEventListener("DOMContentLoaded", () => {
+
+    const counters = document.querySelectorAll(".count-number");
+
+    const observer = new IntersectionObserver((entries, observer) => {
+
+        entries.forEach(entry => {
+
+            if (entry.isIntersecting) {
+
+                const counter = entry.target;
+                const target = Number(counter.dataset.target);
+                const suffix = counter.dataset.suffix || "";
+                const duration = 2000;
+                const startTime = performance.now();
+
+                function updateCounter(currentTime) {
+
+                    const progress = Math.min(
+                        (currentTime - startTime) / duration,
+                        1
+                    );
+
+                    const easedProgress = 1 - Math.pow(1 - progress, 3);
+                    const currentValue = Math.floor(target * easedProgress);
+
+                    counter.textContent = currentValue + suffix;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = target + suffix;
+                    }
+                }
+
+                requestAnimationFrame(updateCounter);
+                observer.unobserve(counter);
+            }
+        });
+
+    }, {
+        threshold: 0.5
+    });
+
+    counters.forEach(counter => observer.observe(counter));
+
+});
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const whyElements = document.querySelectorAll(
+        ".why-heading, .why-card, .why-center"
+    );
+
+    const whyObserver = new IntersectionObserver((entries) => {
+
+        entries.forEach(entry => {
+
+            if (entry.isIntersecting) {
+                entry.target.classList.add("why-visible");
+                whyObserver.unobserve(entry.target);
+            }
+
+        });
+
+    }, {
+        threshold: 0.15
+    });
+
+    whyElements.forEach(element => {
+        whyObserver.observe(element);
+    });
+
+});
+
+
